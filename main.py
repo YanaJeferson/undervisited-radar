@@ -123,7 +123,19 @@ def answer(games):
             continue
         scored.append((predict(features(game, drift)), game["id"]))
     scored.sort(key=lambda item: (-item[0], item[1]))
-    return [game_id for _, game_id in scored[:pick_count(drift)]]
+    limit = pick_count(drift)
+    if limit <= 0:
+        return []
+    picks = []
+    seen = set()
+    for _, game_id in scored:
+        if game_id in seen:
+            continue
+        seen.add(game_id)
+        picks.append(game_id)
+        if len(picks) >= limit:
+            break
+    return picks
 
 
 def main():
